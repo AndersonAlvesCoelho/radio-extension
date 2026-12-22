@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* --principal, --destaque e --fundo vêm da rádio; as outras cores saem delas. */
+@theme inline {
+  --color-principal: var(--principal);
+  --color-destaque: var(--destaque);
+  --color-realce: color-mix(in srgb, var(--destaque), white 35%);
+  --color-fundo: var(--fundo);
+  --color-superficie: color-mix(in srgb, var(--fundo), white 5%);
+  --color-superficie2: color-mix(in srgb, var(--fundo), white 13%);
+  --color-borda: color-mix(in srgb, var(--fundo), white 14%);
+  --color-texto: #f8fafc;
+  --color-texto2: #a1a1aa;
+
+  --font-sans: "DM Sans Variable", sans-serif;
+  --font-titulo: "Plus Jakarta Sans Variable", sans-serif;
+  --font-numero: "JetBrains Mono Variable", monospace;
+}
+
+@layer base {
+  h1, h2 {
+    font-family: var(--font-titulo);
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-realce);
+    outline-offset: -2px;
+  }
+}
