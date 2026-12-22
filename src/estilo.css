@@ -3,8 +3,8 @@
 @import "@fontsource-variable/plus-jakarta-sans";
 @import "@fontsource-variable/jetbrains-mono";
 
-/* --principal, --destaque e --fundo vêm da rádio; as outras cores saem delas. */
-@theme inline {
+/* --principal, --destaque e --fundo são postas no <html> pelo popup.tsx; as outras cores saem delas. */
+@theme static {
   --color-principal: var(--principal);
   --color-destaque: var(--destaque);
   --color-realce: color-mix(in srgb, var(--destaque), white 35%);
@@ -21,7 +21,7 @@
 }
 
 @layer base {
-  h1, h2 {
+  h1, h2, h3 {
     font-family: var(--font-titulo);
   }
 
@@ -32,5 +32,46 @@
   :focus-visible {
     outline: 2px solid var(--color-realce);
     outline-offset: -2px;
+  }
+}
+
+@layer components {
+  .onda {
+    animation: onda 0.9s ease-in-out infinite;
+  }
+
+  .volume {
+    appearance: none;
+    height: 5px;
+    border-radius: 9999px;
+    background: linear-gradient(to right, var(--color-realce) var(--nivel), var(--color-superficie2) var(--nivel));
+    cursor: pointer;
+  }
+
+  .volume::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--color-superficie);
+    border-radius: 9999px;
+    background: var(--color-realce);
+  }
+}
+
+@keyframes onda {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  45% {
+    transform: scaleY(1);
+  }
+  75% {
+    transform: scaleY(0.52);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onda {
+    animation: none;
   }
 }
