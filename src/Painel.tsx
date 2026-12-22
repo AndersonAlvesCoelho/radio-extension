@@ -1,8 +1,10 @@
 import { Calendar, Clock, Radio, Trophy, X, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { AoVivo } from "./AoVivo";
-import { radio } from "./mock";
-import { usePlayer } from "./usePlayer";
+import { usePlayer } from "./audio/usePlayer";
+import { Imagem } from "./Imagem";
+import { radio } from "./radio";
+import { useAoVivo } from "./useAoVivo";
 
 interface Tela {
   nome: string;
@@ -22,12 +24,13 @@ const PEDIR_MUSICA: Tela = { nome: "Pedir música", Icone: Radio, passo: 7 };
 
 export function Painel() {
   const [tela, setTela] = useState(TELAS[0]);
-  const player = usePlayer();
+  const dados = useAoVivo();
+  const player = usePlayer(dados.estacao.stream);
 
   return (
     <div className="flex h-[580px] w-[380px] flex-col bg-fundo font-sans text-texto">
       <header className="flex h-[62px] shrink-0 items-center gap-3 bg-principal px-4">
-        <img src={radio.logo} alt="" className="size-9" />
+        <Imagem src={radio.logo} nome={radio.nome} className="size-9 rounded-lg text-sm" />
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-[15px] leading-tight font-bold">{radio.nome}</h1>
           <p className="font-numero text-xs font-semibold">{radio.frequencia}</p>
@@ -44,7 +47,7 @@ export function Painel() {
 
       <main className="min-h-0 flex-1 overflow-y-auto p-4">
         {tela.nome === "Ao vivo" ? (
-          <AoVivo player={player} pedirMusica={() => setTela(PEDIR_MUSICA)} />
+          <AoVivo dados={dados} player={player} pedirMusica={() => setTela(PEDIR_MUSICA)} />
         ) : (
           <>
             <h2 className="font-bold">{tela.nome}</h2>

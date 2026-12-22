@@ -1,8 +1,8 @@
 import { expect, test } from "./extensao";
 
 test("abre com a marca da rádio e na tela Ao vivo", async ({ painel }) => {
-  await expect(painel.getByRole("heading", { name: "Rock FM" })).toBeVisible();
-  await expect(painel.getByRole("banner").getByText("102.0 FM")).toBeVisible();
+  await expect(painel.getByRole("heading", { name: "Clube FM Brasília", level: 1 })).toBeVisible();
+  await expect(painel.getByRole("banner").getByText("105.5 FM")).toBeVisible();
   await expect(painel.getByRole("button", { name: "Ao vivo" })).toHaveAttribute("aria-current", "page");
 });
 

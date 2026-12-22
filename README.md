@@ -1,6 +1,8 @@
 # radio-extension
 
-Extensão de Chrome para rádios, com dados fictícios em `src/mock.ts`.
+Extensão de Chrome para rádios. Hoje usa a Clube FM Brasília para teste local.
+
+A rádio é definida em `src/radio.ts`; os dados ao vivo vêm das APIs em `src/apis`.
 
     npm install
     npm run build

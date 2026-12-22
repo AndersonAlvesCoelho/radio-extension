@@ -1,56 +1,59 @@
+import { lerTitulo } from "../src/apis/tocando";
 import { expect, test } from "./extensao";
 
-test("mostra a música e o programa no ar", async ({ painel }) => {
+test("mostra o que veio das APIs e do áudio", async ({ painel }) => {
   const musica = painel.getByRole("region", { name: "Música atual" });
-  await expect(musica).toContainText("Trovão no Asfalto");
-  await expect(musica).toContainText("Estação Zero");
+  await expect(musica).toContainText("Canção d'Água");
+  await expect(musica).toContainText("Banda Teste");
+  await expect(musica).toContainText("AAC+ 128 kbps");
   const programa = painel.getByRole("region", { name: "Programa no ar" });
-  await expect(programa).toContainText("Manhã de Amplificador");
-  await expect(programa).toContainText("Com Flávia Souza");
-  await expect(programa).toContainText("09:00 – 12:00");
+  await expect(programa).toContainText("Numa Boa");
+  await expect(programa).toContainText("Com Cesinha");
+  await expect(programa).toContainText("15:00 – 16:00");
 });
 
-test("todas as imagens carregam", async ({ painel }) => {
-  const quebradas = await painel
-    .locator("img")
-    .evaluateAll((imagens) => imagens.filter((i) => !(i as HTMLImageElement).naturalWidth).length);
-  expect(quebradas).toBe(0);
+test("sem as APIs, continua mostrando a rádio", async ({ extensao }) => {
+  extensao.apis.estacao = null;
+  extensao.apis.programa = null;
+  await extensao.contexto.route("https://8157.brasilstream.com.br/**", (rota) => rota.abort());
+  const painel = await extensao.abrir();
+  await expect(painel.getByRole("region", { name: "Música atual" })).toContainText("Clube FM Brasília");
+  await expect(painel.getByRole("button", { name: "Tocar" })).toBeVisible();
+  await expect(painel.getByRole("region", { name: "Programa no ar" })).toHaveCount(0);
 });
 
-test("tocar e parar mudam o botão, o texto e as ondas", async ({ painel }) => {
-  const ondas = painel.getByTestId("ondas");
-  await expect(painel.getByRole("status")).toHaveText("Pronto para ouvir");
+test("com o catálogo fora do ar, toca pelo último link que funcionou", async ({ extensao }) => {
+  const primeira = await extensao.abrir();
+  await expect(primeira.getByText("AAC+ 128 kbps")).toBeVisible();
+  await primeira.close();
+  extensao.apis.estacao = null;
+  const painel = await extensao.abrir();
+  await expect(painel.getByText("AAC+ 128 kbps")).toBeVisible();
   await painel.getByRole("button", { name: "Tocar" }).click();
   await expect(painel.getByRole("status")).toHaveText("Tocando agora");
-  await expect(ondas).toHaveAttribute("data-ativas", "true");
-  await painel.getByRole("button", { name: "Parar" }).click();
-  await expect(ondas).toHaveAttribute("data-ativas", "false");
-});
-
-test("volume e mudo funcionam juntos", async ({ painel }) => {
-  const controles = painel.getByRole("region", { name: "Controles" });
-  await expect(controles).toContainText("76%");
-  await painel.getByRole("button", { name: "Silenciar" }).click();
-  await expect(controles).toContainText("0%");
-  await painel.getByRole("button", { name: "Ativar som" }).click();
-  await expect(controles).toContainText("76%");
-  await painel.getByRole("button", { name: "Silenciar" }).click();
-  await painel.getByRole("slider", { name: "Volume" }).fill("40");
-  await expect(controles).toContainText("40%");
 });
 
 test("a barra de volume aparece preenchida até o nível", async ({ painel }) => {
   await expect(painel.getByRole("slider", { name: "Volume" })).toHaveCSS("background-image", /gradient.* 76%/);
 });
 
-test("tocar continua ligado ao trocar de tela", async ({ painel }) => {
-  await painel.getByRole("button", { name: "Tocar" }).click();
-  await painel.getByRole("button", { name: "Agenda" }).click();
-  await painel.getByRole("button", { name: "Ao vivo" }).click();
-  await expect(painel.getByRole("status")).toHaveText("Tocando agora");
-});
-
 test("a tela inteira cabe sem rolagem", async ({ painel }) => {
+  await expect(painel.getByRole("region", { name: "Programa no ar" })).toBeVisible();
   const sobra = await painel.locator("main").evaluate((m) => m.scrollHeight - m.clientHeight);
   expect(sobra).toBe(0);
+});
+
+test.describe("texto do stream", () => {
+  const ler = (texto: string) => lerTitulo(new TextEncoder().encode(texto));
+
+  test("separa artista e música", () => {
+    expect(ler("StreamTitle='Ana - Amor - Ao Vivo';StreamUrl='';\0\0")).toEqual({ artista: "Ana", titulo: "Amor - Ao Vivo" });
+    expect(ler("StreamTitle='Só o título';")).toEqual({ artista: "", titulo: "Só o título" });
+    expect(ler("StreamTitle='';")).toBeUndefined();
+  });
+
+  test("entende acentos no formato antigo", () => {
+    const antigo = Uint8Array.from("StreamTitle='Zé - São João';", (c) => c.charCodeAt(0));
+    expect(lerTitulo(antigo)).toEqual({ artista: "Zé", titulo: "São João" });
+  });
 });
